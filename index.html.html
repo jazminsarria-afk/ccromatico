@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Círculo Cromático - Jazmín Sarriá Atelier Botánico</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Birthstone:wght@400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', 'Georgia', serif;
+            background: linear-gradient(135deg, #F7F1E1 0%, #FFFBEF 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(33, 62, 42, 0.15);
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #213E2A;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #3F714F;
+            margin-bottom: 30px;
+            font-size: 16px;
+            font-style: italic;
+            font-family: 'Birthstone', cursive;
+            letter-spacing: 1px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto 30px;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: pointer;
+        }
+
+        .color-info {
+            background: rgba(247, 241, 225, 0.95);
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-top: 15px;
+            box-shadow: 0 2px 10px rgba(33, 62, 42, 0.1);
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #213E2A;
+            font-weight: 400;
+            border: 1px solid #C6AE72;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3F714F 0%, #213E2A 100%);
+            color: #FFFBEF;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 400;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(33, 62, 42, 0.3);
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 62, 42, 0.4);
+            background: linear-gradient(135deg, #213E2A 0%, #1E2119 100%);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #AD832F 0%, #C6AE72 100%);
+            padding: 12px 30px;
+            font-size: 14px;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: linear-gradient(135deg, #C6AE72 0%, #AD832F 100%);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(33, 62, 42, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #F7F1E1;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(63, 113, 79, 0.2);
+            border-color: #3F714F;
+        }
+
+        .card canvas {
+            width: 100%;
+            height: auto;
+            margin-bottom: 8px;
+        }
+
+        .card-label {
+            font-weight: 400;
+            color: #213E2A;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .description {
+            background: #F7F1E1;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: left;
+            border: 1px solid #C6AE72;
+        }
+
+        .description h3 {
+            color: #3F714F;
+            margin-bottom: 10px;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .description p {
+            color: #213E2A;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .description ul {
+            margin-left: 20px;
+            color: #213E2A;
+        }
+
+        .description li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+            
+            .card-label {
+                font-size: 12px;
+            }
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .brand-logo {
+            max-width: 200px;
+            height: auto;
+            margin: 0 auto 10px;
+            display: block;
+        }
+
+        .brand-tagline {
+            font-family: 'Birthstone', cursive;
+            font-size: 24px;
+            color: #3F714F;
+            margin-bottom: 5px;
+        }
+
+        .brand-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #C6AE72;
+        }
+
+        .brand-footer p {
+            color: #3F714F;
+            font-size: 12px;
+            font-style: italic;
+            margin: 5px 0;
+        }
+
+        .brand-footer .brand-name {
+            color: #213E2A;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Página 1: Círculo Cromático Principal -->
+    <div id="page1" class="container">
+        <div class="brand-header">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120'%3E%3Ctext x='200' y='60' font-family='Playfair Display' font-size='48' fill='%23213E2A' text-anchor='middle' letter-spacing='3'%3EJAZMÍN SARRIÁ%3C/text%3E%3Ctext x='200' y='95' font-family='Birthstone' font-size='32' fill='%233F714F' text-anchor='middle' style='font-style:italic'%3Eatelier botánico%3C/text%3E%3C/svg%3E" class="brand-logo" alt="Jazmín Sarriá Atelier Botánico">
+        </div>
+        
+        <h1>Círculo Cromático</h1>
+        <p class="subtitle">12 colores con variaciones tonales</p>
+        
+        <div class="canvas-container">
+            <canvas id="mainWheel" width="400" height="400"></canvas>
+        </div>
+        
+        <button class="btn" onclick="goToPage(2)">Ver Armonías</button>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>Tutorial interactivo gratuito</p>
+        </div>
+    </div>
+
+    <!-- Página 2: Menú de Armonías -->
+    <div id="page2" class="container hidden">
+        <h1>Armonías Cromáticas</h1>
+        <p class="subtitle">Selecciona un tipo de armonía</p>
+        
+        <div class="grid">
+            <div class="card" onclick="goToPage(3)">
+                <canvas id="thumbMono" width="200" height="200"></canvas>
+                <div class="card-label">Monocromática</div>
+            </div>
+            
+            <div class="card" onclick="goToPage(4)">
+                <canvas id="thumbAnalog" width="200" height="200"></canvas>
+                <div class="card-label">Análoga</div>
+            </div>
+            
+            <div class="card" onclick="goToPage(5)">
+                <canvas id="thumbTriad" width="200" height="200"></canvas>
+                <div class="card-label">Tríada</div>
+            </div>
+            
+            <div class="card" onclick="goToPage(6)">
+                <canvas id="thumbComp" width="200" height="200"></canvas>
+                <div class="card-label">Complementarios</div>
+            </div>
+        </div>
+        
+        <button class="btn btn-back" onclick="goToPage(1)">Volver</button>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>L'art d'embellir</p>
+        </div>
+    </div>
+
+    <!-- Página 3: Armonía Monocromática -->
+    <div id="page3" class="container hidden">
+        <h1>Armonía Monocromática</h1>
+        <p class="subtitle">Un solo color en diferentes tonalidades</p>
+        
+        <div class="canvas-container">
+            <canvas id="monoWheel" width="400" height="400"></canvas>
+            <div class="color-info" id="monoInfo">Pasa el cursor sobre el círculo para explorar</div>
+        </div>
+        
+        <div class="description">
+            <h3>¿Qué es?</h3>
+            <p>La armonía monocromática utiliza un solo color del círculo cromático en diferentes valores de luminosidad y saturación.</p>
+            
+            <h3>Uso en flores:</h3>
+            <ul>
+                <li>Crea arreglos elegantes y sofisticados</li>
+                <li>Perfecto para eventos formales</li>
+                <li>Ejemplo: Rosas rojas en tonos desde rosado claro hasta rojo intenso</li>
+            </ul>
+        </div>
+        
+        <button class="btn btn-back" onclick="goToPage(2)">Volver a Armonías</button>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>L'art d'embellir</p>
+        </div>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>L'art d'embellir</p>
+        </div>
+    </div>
+
+    <!-- Página 4: Armonía Análoga -->
+    <div id="page4" class="container hidden">
+        <h1>Armonía Análoga</h1>
+        <p class="subtitle">Colores adyacentes en el círculo</p>
+        
+        <div class="canvas-container">
+            <canvas id="analogWheel" width="400" height="400"></canvas>
+            <div class="color-info" id="analogInfo">Pasa el cursor sobre el círculo para explorar</div>
+        </div>
+        
+        <div class="description">
+            <h3>¿Qué es?</h3>
+            <p>Los colores análogos son aquellos que se encuentran uno al lado del otro en el círculo cromático.</p>
+            
+            <h3>Uso en flores:</h3>
+            <ul>
+                <li>Crea arreglos armoniosos y naturales</li>
+                <li>Transmite calma y unidad</li>
+                <li>Ejemplo: Amarillo + Amarillo-Naranja + Naranja</li>
+                <li>Ejemplo: Flores amarillas, naranjas y melocotón juntas</li>
+            </ul>
+        </div>
+        
+        <button class="btn btn-back" onclick="goToPage(2)">Volver a Armonías</button>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>L'art d'embellir</p>
+        </div>
+    </div>
+
+    <!-- Página 5: Armonía Triádica -->
+    <div id="page5" class="container hidden">
+        <h1>Armonía Triádica</h1>
+        <p class="subtitle">Tres colores equidistantes</p>
+        
+        <div class="canvas-container">
+            <canvas id="triadWheel" width="400" height="400"></canvas>
+            <div class="color-info" id="triadInfo">Pasa el cursor sobre el círculo para explorar</div>
+        </div>
+        
+        <div class="description">
+            <h3>¿Qué es?</h3>
+            <p>La tríada utiliza tres colores que están igualmente espaciados en el círculo cromático, formando un triángulo equilátero.</p>
+            
+            <h3>Uso en flores:</h3>
+            <ul>
+                <li>Arreglos vibrantes y balanceados</li>
+                <li>Perfecto para eventos festivos</li>
+                <li>Ejemplo: Rojo + Amarillo + Azul</li>
+                <li>Ejemplo: Rosas rojas + Girasoles + Flores azules</li>
+            </ul>
+        </div>
+        
+        <button class="btn btn-back" onclick="goToPage(2)">Volver a Armonías</button>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>L'art d'embellir</p>
+        </div>
+    </div>
+
+    <!-- Página 6: Colores Complementarios -->
+    <div id="page6" class="container hidden">
+        <h1>Colores Complementarios</h1>
+        <p class="subtitle">Colores opuestos en el círculo</p>
+        
+        <div class="canvas-container">
+            <canvas id="compWheel" width="400" height="400"></canvas>
+            <div class="color-info" id="compInfo">Pasa el cursor sobre el círculo para explorar</div>
+        </div>
+        
+        <div class="description">
+            <h3>¿Qué es?</h3>
+            <p>Los colores complementarios son aquellos que se encuentran directamente opuestos en el círculo cromático.</p>
+            
+            <h3>Uso en flores:</h3>
+            <ul>
+                <li>Crea máximo contraste y impacto visual</li>
+                <li>Arreglos llamativos y dramáticos</li>
+                <li>Ejemplo: Rojo + Verde</li>
+                <li>Ejemplo: Amarillo + Violeta</li>
+                <li>Ejemplo: Naranja + Azul</li>
+            </ul>
+        </div>
+        
+        <button class="btn btn-back" onclick="goToPage(2)">Volver a Armonías</button>
+        
+        <div class="brand-footer">
+            <p class="brand-name">JAZMÍN SARRIÁ</p>
+            <p>L'art d'embellir</p>
+        </div>
+    </div>
+
+    <script>
+        // Definir 12 colores base del círculo cromático
+        const baseColors = [
+            '#E31E24', // Rojo
+            '#F26522', // Rojo-Naranja
+            '#F7941D', // Naranja
+            '#FBB03B', // Amarillo-Naranja
+            '#FFF200', // Amarillo
+            '#C4D600', // Amarillo-Verde
+            '#39B54A', // Verde
+            '#00A651', // Verde-Cyan
+            '#00AEEF', // Cyan
+            '#0072BC', // Azul
+            '#2E3192', // Azul-Violeta
+            '#92278F'  // Magenta
+        ];
+
+        // Función para dibujar el círculo cromático completo con anillos concéntricos
+        function drawColorWheel(canvas, highlightIndices = null, showLines = false, lineType = null) {
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width * 0.4;
+            const numColors = baseColors.length;
+            const angleStep = (Math.PI * 2) / numColors;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar 5 anillos concéntricos
+            const rings = 5;
+            
+            for (let ring = 0; ring < rings; ring++) {
+                const innerRadius = (radius / rings) * ring;
+                const outerRadius = (radius / rings) * (ring + 1);
+                
+                for (let i = 0; i < numColors; i++) {
+                    const startAngle = i * angleStep - Math.PI / 2;
+                    const endAngle = (i + 1) * angleStep - Math.PI / 2;
+                    
+                    // Calcular el tinte (más claro hacia el centro)
+                    const tintFactor = 1 - (ring / rings) * 0.8;
+                    const color = tintColor(baseColors[i], tintFactor);
+                    
+                    // Determinar si este segmento debe resaltarse
+                    const isHighlighted = highlightIndices && highlightIndices.includes(i);
+                    const opacity = (highlightIndices && !isHighlighted) ? 0.2 : 1;
+                    
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, innerRadius, startAngle, endAngle);
+                    ctx.arc(centerX, centerY, outerRadius, endAngle, startAngle, true);
+                    ctx.closePath();
+                    
+                    ctx.fillStyle = hexToRgba(color, opacity);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+            
+            // Centro blanco
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius / rings, 0, Math.PI * 2);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            
+            // Dibujar líneas de conexión si es necesario
+            if (showLines && highlightIndices) {
+                if (lineType === 'triangle') {
+                    // Dibujar triángulo para tríada
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([8, 4]);
+                    
+                    for (let i = 0; i < highlightIndices.length; i++) {
+                        const idx = highlightIndices[i];
+                        const angle = idx * angleStep - Math.PI / 2 + angleStep / 2;
+                        const x = centerX + Math.cos(angle) * radius * 0.7;
+                        const y = centerY + Math.sin(angle) * radius * 0.7;
+                        
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if (lineType === 'lines') {
+                    // Dibujar líneas para complementarios
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([8, 4]);
+                    
+                    for (let i = 0; i < highlightIndices.length; i += 2) {
+                        const idx1 = highlightIndices[i];
+                        const idx2 = highlightIndices[i + 1];
+                        
+                        const angle1 = idx1 * angleStep - Math.PI / 2 + angleStep / 2;
+                        const x1 = centerX + Math.cos(angle1) * radius * 0.7;
+                        const y1 = centerY + Math.sin(angle1) * radius * 0.7;
+                        
+                        const angle2 = idx2 * angleStep - Math.PI / 2 + angleStep / 2;
+                        const x2 = centerX + Math.cos(angle2) * radius * 0.7;
+                        const y2 = centerY + Math.sin(angle2) * radius * 0.7;
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                } else if (lineType === 'arc') {
+                    // Dibujar arco para análogos
+                    const firstIdx = Math.min(...highlightIndices);
+                    const lastIdx = Math.max(...highlightIndices);
+                    const startAngle = firstIdx * angleStep - Math.PI / 2 + angleStep / 2;
+                    const endAngle = lastIdx * angleStep - Math.PI / 2 + angleStep / 2;
+                    
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius * 0.7, startAngle, endAngle);
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.lineWidth = 4;
+                    ctx.setLineDash([8, 4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+        }
+        
+        // Función para convertir color hex a rgba
+        function hexToRgba(hex, alpha = 1) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+        
+        // Función para crear tintes (mezclar con blanco)
+        function tintColor(hex, factor) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            
+            const newR = Math.round(r + (255 - r) * (1 - factor));
+            const newG = Math.round(g + (255 - g) * (1 - factor));
+            const newB = Math.round(b + (255 - b) * (1 - factor));
+            
+            return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+        }
+        
+        // Función para cambiar de página
+        function goToPage(pageNum) {
+            // Ocultar todas las páginas
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`page${i}`).classList.add('hidden');
+            }
+            
+            // Mostrar la página seleccionada
+            document.getElementById(`page${pageNum}`).classList.remove('hidden');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+        
+        // Inicializar todas las ruedas de color al cargar la página
+        window.onload = function() {
+            // Página 1: Rueda principal
+            drawColorWheel(document.getElementById('mainWheel'));
+            
+            // Página 2: Miniaturas
+            drawColorWheel(document.getElementById('thumbMono'), [0]); // Resaltar rojo
+            drawColorWheel(document.getElementById('thumbAnalog'), [3, 4, 5], true, 'arc'); // Análogos
+            drawColorWheel(document.getElementById('thumbTriad'), [0, 4, 8], true, 'triangle'); // Tríada
+            drawColorWheel(document.getElementById('thumbComp'), [0, 6], true, 'lines'); // Complementarios
+            
+            // Página 3: Monocromática (resaltar un color)
+            drawColorWheel(document.getElementById('monoWheel'), [0]);
+            setupInteractive('monoWheel', 'monoInfo', 'monochromatic');
+            
+            // Página 4: Análoga (3 colores adyacentes)
+            drawColorWheel(document.getElementById('analogWheel'), [3, 4, 5], true, 'arc');
+            setupInteractive('analogWheel', 'analogInfo', 'analogous');
+            
+            // Página 5: Tríada (3 colores equidistantes)
+            drawColorWheel(document.getElementById('triadWheel'), [0, 4, 8], true, 'triangle');
+            setupInteractive('triadWheel', 'triadInfo', 'triadic');
+            
+            // Página 6: Complementarios (colores opuestos)
+            drawColorWheel(document.getElementById('compWheel'), [0, 6], true, 'lines');
+            setupInteractive('compWheel', 'compInfo', 'complementary');
+        };
+        
+        // Nombres de los colores
+        const colorNames = [
+            'Rojo', 'Rojo-Naranja', 'Naranja', 'Amarillo-Naranja',
+            'Amarillo', 'Amarillo-Verde', 'Verde', 'Verde-Cyan',
+            'Cyan-Verde', 'Cyan', 'Cyan-Magenta', 'Magenta'
+        ];
+        
+        // Función para configurar interactividad
+        function setupInteractive(canvasId, infoId, harmonyType) {
+            const canvas = document.getElementById(canvasId);
+            const info = document.getElementById(infoId);
+            
+            function handleInteraction(e) {
+                const rect = canvas.getBoundingClientRect();
+                let clientX, clientY;
+                
+                if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                
+                const x = (clientX - rect.left) * (canvas.width / rect.width);
+                const y = (clientY - rect.top) * (canvas.height / rect.height);
+                
+                const colorIndex = getColorIndexFromPosition(x, y, canvas);
+                
+                if (colorIndex !== -1) {
+                    updateHarmony(canvasId, infoId, colorIndex, harmonyType);
+                }
+            }
+            
+            canvas.addEventListener('mousemove', handleInteraction);
+            canvas.addEventListener('touchmove', handleInteraction);
+            canvas.addEventListener('touchstart', handleInteraction);
+        }
+        
+        // Función para obtener el índice del color desde la posición del cursor
+        function getColorIndexFromPosition(x, y, canvas) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width * 0.4;
+            
+            // Calcular distancia desde el centro
+            const dx = x - centerX;
+            const dy = y - centerY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            // Verificar si está dentro del círculo
+            if (distance < radius / 5 || distance > radius) {
+                return -1;
+            }
+            
+            // Calcular ángulo
+            let angle = Math.atan2(dy, dx) + Math.PI / 2;
+            if (angle < 0) angle += Math.PI * 2;
+            
+            // Convertir a índice de color
+            const colorIndex = Math.floor((angle / (Math.PI * 2)) * baseColors.length) % baseColors.length;
+            
+            return colorIndex;
+        }
+        
+        // Función para actualizar la armonía según el tipo
+        function updateHarmony(canvasId, infoId, baseIndex, harmonyType) {
+            const canvas = document.getElementById(canvasId);
+            const info = document.getElementById(infoId);
+            let highlightIndices = [];
+            let lineType = null;
+            let message = '';
+            
+            switch(harmonyType) {
+                case 'monochromatic':
+                    highlightIndices = [baseIndex];
+                    message = `<strong>${colorNames[baseIndex]}</strong> y sus gradaciones tonales`;
+                    break;
+                    
+                case 'analogous':
+                    // 3 colores contiguos
+                    const prevIndex = (baseIndex - 1 + baseColors.length) % baseColors.length;
+                    const nextIndex = (baseIndex + 1) % baseColors.length;
+                    highlightIndices = [prevIndex, baseIndex, nextIndex];
+                    lineType = 'arc';
+                    message = `<strong>${colorNames[prevIndex]}</strong>, <strong>${colorNames[baseIndex]}</strong>, <strong>${colorNames[nextIndex]}</strong>`;
+                    break;
+                    
+                case 'triadic':
+                    // 3 colores equidistantes (cada 4 posiciones)
+                    const triad1 = baseIndex;
+                    const triad2 = (baseIndex + 4) % baseColors.length;
+                    const triad3 = (baseIndex + 8) % baseColors.length;
+                    highlightIndices = [triad1, triad2, triad3];
+                    lineType = 'triangle';
+                    message = `<strong>${colorNames[triad1]}</strong>, <strong>${colorNames[triad2]}</strong>, <strong>${colorNames[triad3]}</strong>`;
+                    break;
+                    
+                case 'complementary':
+                    // Color opuesto (6 posiciones de diferencia)
+                    const comp = (baseIndex + 6) % baseColors.length;
+                    highlightIndices = [baseIndex, comp];
+                    lineType = 'lines';
+                    message = `<strong>${colorNames[baseIndex]}</strong> + <strong>${colorNames[comp]}</strong>`;
+                    break;
+            }
+            
+            drawColorWheel(canvas, highlightIndices, true, lineType);
+            info.innerHTML = message;
+        }
+    </script>
+</body>
+</html>
